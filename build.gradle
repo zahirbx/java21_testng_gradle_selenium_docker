@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+}
+
+group = 'org.example'
+version = '1.0-SNAPSHOT'
+
+def seleniumVersion = '4.31.0'
+def junitVersion = '5.11.4'
+def jakartaMailVersion = '2.0.1'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform("org.seleniumhq.selenium:selenium-bom:${seleniumVersion}")
+    testImplementation 'org.seleniumhq.selenium:selenium-java'
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "com.sun.mail:jakarta.mail:${jakartaMailVersion}"
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'browser', System.getProperty('browser', 'chrome')
+    systemProperty 'headless', System.getProperty('headless', 'true')
+}
+
+def reportPath = providers.systemProperty('report.path').orElse(layout.buildDirectory.file('reports/tests/test/index.html').get().asFile.absolutePath)
+def resultsPath = providers.systemProperty('results.path').orElse(layout.buildDirectory.dir('test-results/test').get().asFile.absolutePath)
+
+tasks.register('sendEmailReport', JavaExec) {
+    group = 'verification'
+    description = 'Runs tests and sends the HTML report email after execution.'
+    dependsOn test
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.example.reporting.ReportMailer'
+    systemProperty 'report.path', reportPath.get()
+    systemProperty 'results.path', resultsPath.get()
+}
+
+tasks.register('sendEmailReportOnFailure', JavaExec) {
+    group = 'verification'
+    description = 'Runs tests and sends email only when there are failures or errors.'
+    dependsOn test
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.example.reporting.ReportMailer'
+    systemProperty 'report.path', reportPath.get()
+    systemProperty 'results.path', resultsPath.get()
+    systemProperty 'email.onFailureOnly', 'true'
+}
+

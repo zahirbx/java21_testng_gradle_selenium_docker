@@ -1,19 +1,23 @@
-# Java 21 Selenium Boilerplate
+# Java 21 Selenium Boilerplate (Gradle 9)
 
 This project is a starter template for UI test automation using:
 - Java 21
 - Selenium (Java)
 - JUnit 5
-- Surefire HTML reporting
+- Gradle 9
+- Gradle HTML test reporting
 - Docker + Selenium Grid (standalone Chrome)
 
 It is intended to help future testers start quickly and run tests either locally or in containers.
+
+> This template is Gradle-only. Maven is not required.
 
 ## Project Structure
 
 ```text
 .
-|-- pom.xml
+|-- build.gradle
+|-- settings.gradle
 |-- Dockerfile
 |-- docker-compose.yml
 `-- src
@@ -23,6 +27,8 @@ It is intended to help future testers start quickly and run tests either locally
                 |-- core
                 |   |-- BaseUiTest.java
                 |   `-- DriverFactory.java
+                |-- reporting
+                |   `-- ReportMailer.java
                 `-- tests
                     `-- ExampleDotComTest.java
 ```
@@ -30,39 +36,47 @@ It is intended to help future testers start quickly and run tests either locally
 ## Requirements
 
 - JDK 21
-- Maven 3.9+
+- Gradle 9.x
 - Docker Desktop (for containerized runs)
+
+## Quick Verify
+
+Fastest way to confirm everything is wired correctly:
+
+```powershell
+docker compose run --rm --build tests gradle --no-daemon test
+```
+
+Then open:
+
+```text
+build/reports/tests/test/index.html
+```
 
 ## Quick Start (Local)
 
-1. Run the default test suite (headless Chrome):
+Run the default test suite (headless Chrome):
 
 ```powershell
-mvn test
+gradle --no-daemon test
 ```
 
-Generate a local HTML report:
+Run headed mode locally:
 
 ```powershell
-mvn verify
+gradle --no-daemon test -Dheadless=false
 ```
 
-Open the generated report:
+Run Firefox locally:
+
+```powershell
+gradle --no-daemon test -Dbrowser=firefox
+```
+
+Open the generated local HTML report:
 
 ```text
-target/reports/surefire.html
-```
-
-2. Run headed mode locally:
-
-```powershell
-mvn test -Dheadless=false
-```
-
-3. Run Firefox locally:
-
-```powershell
-mvn test -Dbrowser=firefox
+build/reports/tests/test/index.html
 ```
 
 ## Quick Start (Dockerized)
@@ -79,10 +93,10 @@ After execution, clean up containers:
 docker compose down
 ```
 
-To also generate the local HTML report in container execution:
+To run tests directly in the `tests` service:
 
 ```powershell
-docker compose run --rm --build tests mvn -B verify
+docker compose run --rm --build tests gradle --no-daemon test
 ```
 
 ## How Configuration Works
@@ -90,23 +104,20 @@ docker compose run --rm --build tests mvn -B verify
 The test runtime supports these parameters:
 
 - `-Dbrowser=chrome|firefox` (default: `chrome`)
-- `-Dheadless=true|false` (default profile sets `true`)
+- `-Dheadless=true|false` (default: `true`)
 - `SELENIUM_REMOTE_URL` (optional)
 
 Behavior:
 - If `SELENIUM_REMOTE_URL` is set, tests run on remote Selenium Grid.
 - If `SELENIUM_REMOTE_URL` is not set, tests run with local browser drivers managed by Selenium Manager (built into Selenium 4+).
-- `mvn verify` additionally creates an HTML test report at `target/reports/surefire.html`.
+- `gradle test` creates an HTML test report at `build/reports/tests/test/index.html`.
 
 ## Email Test Reports (Optional)
 
-This boilerplate includes `ReportMailer` and an `email-report` Maven profile.
-When enabled, it sends a summary email and attaches the HTML report (if present).
+This boilerplate includes `ReportMailer` and two Gradle tasks:
 
-Available profiles:
-
-- `email-report`: sends after every `verify` run.
-- `email-report-on-failure`: sends only when tests have failures or errors.
+- `sendEmailReport`: runs tests, then sends summary + report attachment.
+- `sendEmailReportOnFailure`: runs tests, sends only when failures/errors exist.
 
 Required environment variables:
 
@@ -128,13 +139,13 @@ $env:SMTP_PASSWORD="your-app-password"
 $env:REPORT_EMAIL_TO="qa-team@your-company.com"
 $env:REPORT_EMAIL_FROM="automation@your-company.com"
 $env:REPORT_EMAIL_SUBJECT="Nightly UI Tests"
-mvn verify -Pemail-report
+gradle --no-daemon sendEmailReport
 ```
 
 Failure-only mode:
 
 ```powershell
-mvn verify -Pemail-report-on-failure
+gradle --no-daemon sendEmailReportOnFailure --continue
 ```
 
 Run in Docker/WSL:
@@ -150,7 +161,7 @@ export REPORT_EMAIL_SUBJECT="Nightly UI Tests"
 docker compose run --rm --build \
   -e SMTP_HOST -e SMTP_PORT -e SMTP_USERNAME -e SMTP_PASSWORD \
   -e REPORT_EMAIL_TO -e REPORT_EMAIL_FROM -e REPORT_EMAIL_SUBJECT \
-  tests mvn -B verify -Pemail-report
+  tests gradle --no-daemon sendEmailReport
 ```
 
 Failure-only mode in Docker/WSL:
@@ -159,14 +170,14 @@ Failure-only mode in Docker/WSL:
 docker compose run --rm --build \
   -e SMTP_HOST -e SMTP_PORT -e SMTP_USERNAME -e SMTP_PASSWORD \
   -e REPORT_EMAIL_TO -e REPORT_EMAIL_FROM -e REPORT_EMAIL_SUBJECT \
-  tests mvn -B verify -Pemail-report-on-failure
+  tests gradle --no-daemon sendEmailReportOnFailure --continue
 ```
 
 Example remote run without docker-compose:
 
 ```powershell
 $env:SELENIUM_REMOTE_URL="http://localhost:4444/wd/hub"
-mvn test
+gradle --no-daemon test
 ```
 
 ## Writing New Tests
@@ -191,13 +202,6 @@ class LoginTest extends BaseUiTest {
 }
 ```
 
-## Recommended Next Enhancements
-
-- Add Page Object Model classes under `src/test/java/org/example/pages`
-- Add retry logic and richer reporting (Allure, Extent, or Surefire reports)
-- Add CI pipeline (GitHub Actions, Jenkins, Azure DevOps)
-- Add environment profiles (dev, qa, staging, prod)
-
 ## Troubleshooting
 
 - **`Unsupported browser`**: Pass `-Dbrowser=chrome` or `-Dbrowser=firefox`.
@@ -208,10 +212,10 @@ class LoginTest extends BaseUiTest {
 
 ## Dependency Versions
 
-Current versions are managed in `pom.xml` properties:
+Current versions are managed in `build.gradle`:
 - Selenium: `4.31.0`
 - JUnit Jupiter: `5.11.4`
 
-Update these properties as newer releases become available.
+Update these values as newer releases become available.
 
 

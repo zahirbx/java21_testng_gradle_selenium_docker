@@ -1,11 +1,12 @@
-FROM maven:3.9.9-eclipse-temurin-21
+FROM gradle:9.0.0-jdk21
 
 WORKDIR /workspace
 
-COPY pom.xml ./
+COPY build.gradle ./
+COPY settings.gradle ./
 COPY src ./src
 
-RUN mvn -B -DskipTests dependency:go-offline
+RUN gradle --no-daemon testClasses
 
-CMD ["mvn", "-B", "test"]
+CMD ["gradle", "--no-daemon", "test"]
 

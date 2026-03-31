@@ -24,8 +24,9 @@ public final class ReportMailer {
     }
 
     public static void main(String[] args) throws Exception {
-        Path reportPath = Path.of(System.getProperty("report.path", "target/reports/surefire.html"));
-        TestTotals totals = parseSurefireTotals(Path.of("target", "surefire-reports"));
+        Path reportPath = Path.of(System.getProperty("report.path", "build/reports/tests/test/index.html"));
+        Path resultsPath = Path.of(System.getProperty("results.path", "build/test-results/test"));
+        TestTotals totals = parseTestTotals(resultsPath);
         boolean onFailureOnly = Boolean.parseBoolean(System.getProperty("email.onFailureOnly", "false"));
 
         if (onFailureOnly && totals.failures() == 0 && totals.errors() == 0) {
@@ -96,7 +97,7 @@ public final class ReportMailer {
                 + attachmentStatus;
     }
 
-    private static TestTotals parseSurefireTotals(Path reportsDir) throws Exception {
+    private static TestTotals parseTestTotals(Path reportsDir) throws Exception {
         if (!Files.exists(reportsDir)) {
             return new TestTotals(0, 0, 0, 0, 0.0);
         }
