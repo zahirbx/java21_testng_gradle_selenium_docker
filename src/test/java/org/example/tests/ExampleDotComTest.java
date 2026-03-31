@@ -1,15 +1,15 @@
 package org.example.tests;
 
 import org.example.core.BaseUiTest;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
-class ExampleDotComTest extends BaseUiTest {
+public class ExampleDotComTest extends BaseUiTest {
 
     @Test
-    void browserSessionStarts() {
+    public void browserSessionStarts() {
         driver.get("about:blank");
-        Assertions.assertEquals("about:blank", driver.getCurrentUrl());
+        Assert.assertEquals(driver.getCurrentUrl(), "about:blank");
     }
 }
 

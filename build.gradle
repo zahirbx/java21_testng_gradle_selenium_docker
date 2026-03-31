@@ -6,7 +6,7 @@ group = 'org.example'
 version = '1.0-SNAPSHOT'
 
 def seleniumVersion = '4.31.0'
-def junitVersion = '5.11.4'
+def testngVersion = '7.11.0'
 def jakartaMailVersion = '2.0.1'
 
 java {
@@ -22,13 +22,12 @@ repositories {
 dependencies {
     testImplementation platform("org.seleniumhq.selenium:selenium-bom:${seleniumVersion}")
     testImplementation 'org.seleniumhq.selenium:selenium-java'
-    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "org.testng:testng:${testngVersion}"
     testImplementation "com.sun.mail:jakarta.mail:${jakartaMailVersion}"
 }
 
 test {
-    useJUnitPlatform()
+    useTestNG()
     systemProperty 'browser', System.getProperty('browser', 'chrome')
     systemProperty 'headless', System.getProperty('headless', 'true')
 }

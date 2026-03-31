@@ -3,7 +3,7 @@
 This project is a starter template for UI test automation using:
 - Java 21
 - Selenium (Java)
-- JUnit 5
+- TestNG
 - Gradle 9
 - Gradle HTML test reporting
 - Docker + Selenium Grid (standalone Chrome)
@@ -192,7 +192,7 @@ Example skeleton:
 package org.example.tests;
 
 import org.example.core.BaseUiTest;
-import org.junit.jupiter.api.Test;
+import org.testng.annotations.Test;
 
 class LoginTest extends BaseUiTest {
     @Test
@@ -214,7 +214,7 @@ class LoginTest extends BaseUiTest {
 
 Current versions are managed in `build.gradle`:
 - Selenium: `4.31.0`
-- JUnit Jupiter: `5.11.4`
+- TestNG: `7.11.0`
 
 Update these values as newer releases become available.
 
